@@ -1,0 +1,2 @@
+import { createRequire } from 'module'; const { chromium } = createRequire(process.cwd() + '/../tools/x.js')('playwright-core');
+const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1920, height: 960 } }); await p.goto('file:///' + process.cwd().replaceAll('\\', '/') + '/test/uit/banen.svg'); await p.screenshot({ path: 'test/uit/banen.png' }); await b.close();

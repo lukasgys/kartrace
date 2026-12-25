@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob: data: https://0.peerjs.com wss://0.peerjs.com; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>Kartrace</title>
+<meta name="description" content="Race met vrienden op zeven echte Europese kartcircuits, gewoon in je browser.">
+<meta name="theme-color" content="#0a1128">
+<meta property="og:title" content="Kartrace">
+<meta property="og:description" content="Race met vrienden op zeven echte Europese kartcircuits, gewoon in je browser.">
+<meta property="og:image" content="https://lukasgys.github.io/kartrace/beeld/voorbeeld.jpg">
+<meta property="og:url" content="https://lukasgys.github.io/kartrace/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="beeld/icoon.svg" type="image/svg+xml">
+<link rel="preload" href="lettertypes/archivo-latin-wdth-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body data-scherm="laden">
+<canvas id="beeld" aria-label="Het kartcircuit in 3D"></canvas>
+
+<main>
+  <section class="scherm" data-n="laden"><p id="laadtekst">Het circuit wordt klaargezet</p></section>
+
+  <section class="scherm paneel" data-n="start" hidden>
+    <h1>Kartrace</h1>
+    <label class="veld">Je naam<input id="naam" maxlength="14" autocomplete="nickname" placeholder="Rijder"></label>
+    <h2>Je kart <span class="kleurnaam"></span></h2>
+    <div class="kleuren" role="group" aria-label="Kleur van je kart"></div>
+    <h2>Circuit</h2>
+    <div class="circuits" role="group" aria-label="Circuit"></div>
+    <div class="rij"><h2 id="l1">Rondes</h2><div class="keuzes" data-zet="rondes" role="group" aria-labelledby="l1"><button type="button" value="1">1</button><button type="button" value="3">3</button><button type="button" value="5">5</button><button type="button" value="10">10</button></div></div>
+    <div class="rij"><h2 id="l2">Computerkarts</h2><div class="keuzes" data-zet="computers" role="group" aria-labelledby="l2"><button type="button" value="1">1</button><button type="button" value="3">3</button><button type="button" value="5">5</button></div></div>
+    <div class="rij"><h2 id="l3">Niveau</h2><div class="keuzes" data-zet="niveau" role="group" aria-labelledby="l3"><button type="button" value="0">Rustig</button><button type="button" value="1">Gewoon</button><button type="button" value="2">Snel</button></div></div>
+    <p class="klein"><span id="record"></span> <button class="tekstknop" type="button" data-alleen="tijdrit">Rijd alleen op tijd</button></p>
+    <p class="klein voet"><button type="button" class="geluidknop"></button> Baanvormen van <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap (ODbL)</a>. Breedte en omgeving zijn nagemaakt. <a href="licenties.txt" target="_blank" rel="noopener">Licenties</a></p>
+    <div class="acties vast"><button class="knop" type="button" data-alleen="race">Race tegen de computer</button><button class="knop rood" type="button" id="samen">Speel met vrienden</button></div>
+  </section>
+
+  <section class="scherm paneel" data-n="samen" hidden>
+    <button class="terug" type="button">Terug</button>
+    <h1 id="samenkop">Speel met vrienden</h1>
+    <p id="samenfout" class="fout" role="alert" hidden></p>
+    <form id="meedoen">
+      <label class="veld">Code van de kamer<input id="codein" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+      <button class="knop">Doe mee</button>
+    </form>
+    <h2>Je kart <span class="kleurnaam"></span></h2>
+    <div class="kleuren" role="group" aria-label="Kleur van je kart"></div>
+    <h2>Zelf een kamer maken</h2>
+    <p>Je krijgt een code en een link om te delen. Er kunnen zes spelers in een kamer.</p>
+    <button class="knop rood" type="button" id="maak">Maak een kamer</button>
+    <p class="klein">De browsers maken rechtstreeks verbinding met elkaar. Speel dus alleen met mensen die je kent, want zij kunnen technisch je IP-adres zien.</p>
+  </section>
+
+  <section class="scherm paneel kort" data-n="verbind" hidden><h1 id="verbindtekst"></h1><p>Dit duurt meestal een paar seconden.</p><button class="knop tweede terug" type="button">Annuleer</button></section>
+
+  <section class="scherm paneel" data-n="kamer" hidden>
+    <button class="terug" type="button">Verlaat de kamer</button>
+    <h1>Kamer <span id="code"></span></h1>
+    <button class="knop" type="button" id="deel">Deel de link</button>
+    <h2>Spelers <span id="aantal"></span></h2>
+    <ul id="spelers"></ul>
+    <h2>Je kart <span class="kleurnaam"></span></h2>
+    <div class="kleuren" role="group" aria-label="Kleur van je kart"></div>
+    <h2>Circuit</h2>
+    <div class="circuits" role="group" aria-label="Circuit"></div>
+    <div class="rij"><h2 id="l4">Rondes</h2><div class="keuzes" data-zet="rondes" role="group" aria-labelledby="l4"><button type="button" value="1">1</button><button type="button" value="3">3</button><button type="button" value="5">5</button><button type="button" value="10">10</button></div></div>
+    <div class="rij"><h2 id="l5">Computerkarts</h2><div class="keuzes" data-zet="computers" role="group" aria-labelledby="l5"><button type="button" value="0">0</button><button type="button" value="1">1</button><button type="button" value="3">3</button><button type="button" value="5">5</button></div></div>
+    <div class="acties vast"><button class="knop rood" type="button" id="startkamer">Start de race</button><p id="wacht" role="status"></p></div>
+  </section>
+
+  <section class="scherm" data-n="race" hidden>
+    <div id="hud">
+      <div class="links"><p id="plaats"><b id="pos">1</b><span id="posvan"></span></p><p id="ronde"></p><p id="tijd">0:00.000</p><p id="beste"></p></div>
+      <ol id="stand"></ol>
+      <canvas id="kaart" aria-hidden="true"></canvas>
+      <p id="meter"><b id="snelheid">0</b> km/u</p>
+      <div class="hoek"><button type="button" id="herstel">Terug op de baan</button><button type="button" class="geluidknop"></button><button type="button" id="stop">Stop</button></div>
+      <p id="verkeerd" hidden>Je rijdt de verkeerde kant op</p>
+      <p id="hint"></p>
+      <div id="aftel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="knoppen"><button type="button" data-stuur="links" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button type="button" data-stuur="rechts" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button><button type="button" data-stuur="rem" class="rem">Rem</button></div>
+    </div>
+    <div id="uitslag" class="paneel" hidden><h1 id="uitslagkop"></h1><table><thead><tr><th>#</th><th>Naam</th><th>Tijd</th><th>Beste ronde</th></tr></thead><tbody id="uitslaglijst"></tbody></table><div class="acties"><button class="knop" type="button" id="nogeens">Nog een keer</button><button class="knop" type="button" id="naarkamer">Terug naar de kamer</button><button class="knop tweede" type="button" id="klaar">Naar het menu</button></div></div>
+  </section>
+</main>
+<p id="melding" role="status"></p>
+<noscript><p>Zet JavaScript aan om te kunnen spelen.</p></noscript>
+<script type="module" src="spel.js"></script>
+</body>
+</html>

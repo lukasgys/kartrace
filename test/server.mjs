@@ -1,0 +1,3 @@
+import http from 'http'; import fs from 'fs'; import path from 'path';
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', glb: 'model/gltf-binary' }, map = path.resolve(import.meta.dirname, '../uit');
+http.createServer((q, a) => { const p = path.join(map, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!p.startsWith(map) || !fs.existsSync(p)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': T[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(a); }).listen(+process.argv[2] || 4188, '127.0.0.1');
